@@ -1,0 +1,84 @@
+{
+  "name": "next-journey-tracker",
+  "version": "1.0.0",
+  "description": "A lightweight, frontend-only customer journey tracker for Next.js. Track page flows, user actions, and time spent without analytics tools, backend, cookies, or accounts.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "prepublishOnly": "npm run build",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "nextjs",
+    "next",
+    "journey-tracker",
+    "customer-journey",
+    "user-journey",
+    "user-flow",
+    "user-flow-tracking",
+    "frontend-analytics",
+    "session-tracking",
+    "persistence",
+    "localStorage",
+    "sessionStorage",
+    "pos",
+    "dashboard",
+    "qa",
+    "analytics",
+    "tracking",
+    "page-tracking",
+    "action-tracking"
+  ],
+  "author": "Nimra Zahoor <nimrazahoor120153@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nimra-Zahoor/next-journey-tracker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nimra-Zahoor/next-journey-tracker/issues"
+  },
+  "homepage": "https://github.com/Nimra-Zahoor/next-journey-tracker#readme",
+  "peerDependencies": {
+    "next": ">=13.0.0",
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": false
+    },
+    "react": {
+      "optional": false
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  },
+  "sideEffects": false,
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

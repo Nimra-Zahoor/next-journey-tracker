@@ -1,0 +1,47 @@
+"use client";
+
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { journeyStore } from "./store";
+import type { JourneyProviderProps } from "./types";
+import { isDevelopmentMode } from "./utils";
+
+export function JourneyProvider({
+  children,
+  appName,
+  devOnly = false,
+  persist = false,
+  session = false,
+  storageKey,
+}: JourneyProviderProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isInitialized = useRef(false);
+
+  // Initialize store on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      // Check if tracking should be enabled
+      const shouldTrack = !devOnly || (devOnly && isDevelopmentMode());
+
+      if (shouldTrack) {
+        journeyStore.initialize(persist, session, storageKey || "");
+        if (appName) {
+          journeyStore.setAppName(appName);
+        }
+        isInitialized.current = true;
+      }
+    }
+  }, [appName, devOnly, persist, session, storageKey]);
+
+  // Track page changes (App Router)
+  useEffect(() => {
+    const shouldTrack = !devOnly || (devOnly && isDevelopmentMode());
+    if (!shouldTrack || !isInitialized.current) return;
+
+    const fullPath = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : "");
+    journeyStore.addPage(fullPath);
+  }, [pathname, searchParams, devOnly]);
+
+  return <>{children}</>;
+}

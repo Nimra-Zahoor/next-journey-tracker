@@ -20,6 +20,8 @@ export function JourneyProvider({
 
   // Initialize store on mount
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     if (!isInitialized.current) {
       // Check if tracking should be enabled
       const shouldTrack = !devOnly || (devOnly && isDevelopmentMode());
@@ -36,6 +38,8 @@ export function JourneyProvider({
 
   // Track page changes (App Router)
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     const shouldTrack = !devOnly || (devOnly && isDevelopmentMode());
     if (!shouldTrack || !isInitialized.current) return;
 

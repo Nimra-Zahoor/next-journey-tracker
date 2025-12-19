@@ -26,6 +26,14 @@ class JourneyStore {
     this.session = session;
     this.storageKey = storageKey || DEFAULT_STORAGE_KEY;
 
+    // Reset managers if not enabled
+    if (!persist) {
+      this.persistence = undefined;
+    }
+    if (!session) {
+      this.sessionManager = undefined;
+    }
+
     // Initialize persistence (localStorage) - survives page refresh
     if (persist) {
       this.persistence = new Persistence(this.storageKey);

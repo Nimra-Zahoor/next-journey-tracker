@@ -26,7 +26,10 @@
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts",
     "prepublishOnly": "npm run build",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [
     "nextjs",
@@ -53,12 +56,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nimra-Zahoor/next-journey-tracker.git"
+    "url": "https://github.com/Nimra-Zahoor/user-journey-tracker.git"
   },
   "bugs": {
-    "url": "https://github.com/Nimra-Zahoor/next-journey-tracker/issues"
+    "url": "https://github.com/Nimra-Zahoor/user-journey-tracker/issues"
   },
-  "homepage": "https://github.com/Nimra-Zahoor/next-journey-tracker#readme",
+  "homepage": "https://github.com/Nimra-Zahoor/user-journey-tracker#readme",
   "peerDependencies": {
     "next": ">=13.0.0",
     "react": ">=18.0.0"
@@ -74,8 +77,11 @@
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/react": "^18.0.0",
+    "@vitest/ui": "^2.0.0",
+    "happy-dom": "^15.0.0",
     "tsup": "^8.5.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^2.0.0"
   },
   "sideEffects": false,
   "engines": {

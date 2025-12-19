@@ -1,6 +1,6 @@
 import type { JourneyData } from "./types";
 
-const DEFAULT_STORAGE_KEY = "next-journey-tracker";
+const DEFAULT_STORAGE_KEY = "user-journey-tracker";
 
 /**
  * Persistence utility for saving and loading journey data from localStorage
@@ -22,7 +22,7 @@ export class Persistence {
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(data));
     } catch (error) {
-      console.warn("[next-journey-tracker] Failed to save to localStorage:", error);
+      console.warn("[user-journey-tracker] Failed to save to localStorage:", error);
     }
   }
 
@@ -38,7 +38,7 @@ export class Persistence {
         return JSON.parse(saved) as JourneyData;
       }
     } catch (error) {
-      console.warn("[next-journey-tracker] Failed to load from localStorage:", error);
+      console.warn("[user-journey-tracker] Failed to load from localStorage:", error);
     }
 
     return null;
@@ -53,7 +53,7 @@ export class Persistence {
     try {
       localStorage.removeItem(this.storageKey);
     } catch (error) {
-      console.warn("[next-journey-tracker] Failed to clear localStorage:", error);
+      console.warn("[user-journey-tracker] Failed to clear localStorage:", error);
     }
   }
 

@@ -1,15 +1,15 @@
-# 🚀 next-journey-tracker
+# 🚀 user-journey-tracker
 
-![npm](https://img.shields.io/npm/v/next-journey-tracker)
-![license](https://img.shields.io/npm/l/next-journey-tracker)
-![CI](https://github.com/Nimra-Zahoor/next-journey-tracker/actions/workflows/ci.yml/badge.svg)
+![npm](https://img.shields.io/npm/v/user-journey-tracker)
+![license](https://img.shields.io/npm/l/user-journey-tracker)
+![CI](https://github.com/Nimra-Zahoor/user-journey-tracker/actions/workflows/ci.yml/badge.svg)
 
 A **lightweight, frontend-only customer journey tracker** for **Next.js** apps.
 Track **page flows, user actions, and time spent** — **without analytics tools, backend, cookies, or accounts**.
 
 ---
 
-## ✨ Why next-journey-tracker?
+## ✨ Why user-journey-tracker?
 
 Most analytics tools are:
 
@@ -43,13 +43,13 @@ This package is built for **developers, QA, and product teams** who want:
 ## 📦 Installation
 
 ```bash
-npm install next-journey-tracker
+npm install user-journey-tracker
 ```
 
 or
 
 ```bash
-yarn add next-journey-tracker
+yarn add user-journey-tracker
 ```
 
 ---
@@ -66,7 +66,7 @@ yarn add next-journey-tracker
 ```tsx
 "use client";
 
-import { JourneyProvider } from "next-journey-tracker";
+import { JourneyProvider } from "user-journey-tracker";
 
 export default function RootLayout({ children }) {
   return (
@@ -84,7 +84,7 @@ export default function RootLayout({ children }) {
 ### Pages Router (`pages/_app.tsx`)
 
 ```tsx
-import { usePagesRouter } from "next-journey-tracker";
+import { usePagesRouter } from "user-journey-tracker";
 
 function MyApp({ Component, pageProps }) {
   usePagesRouter({ 
@@ -118,7 +118,7 @@ export default MyApp;
 - `devOnly`: Automatically disables tracking in production builds
 - `persist`: Saves journey data to localStorage, survives page refreshes
 - `session`: Uses sessionStorage for one journey per browser tab/window
-- `storageKey`: Custom key for localStorage/sessionStorage (default: `"next-journey-tracker"`)
+- `storageKey`: Custom key for localStorage/sessionStorage (default: `"user-journey-tracker"`)
 
 ---
 
@@ -153,7 +153,7 @@ Provider component that automatically tracks page navigation.
 - `devOnly?: boolean` – Only track in development (default: `false`)
 - `persist?: boolean` – Save to localStorage (survives refresh, default: `false`)
 - `session?: boolean` – Use sessionStorage (one journey per tab, default: `false`)
-- `storageKey?: string` – Custom storage key (default: `"next-journey-tracker"`)
+- `storageKey?: string` – Custom storage key (default: `"user-journey-tracker"`)
 
 ### `usePagesRouter(options)`
 
@@ -173,7 +173,7 @@ Use `useJourney()` anywhere in your app.
 ```tsx
 "use client";
 
-import { useJourney } from "next-journey-tracker";
+import { useJourney } from "user-journey-tracker";
 
 export default function AddCustomerButton() {
   const { trackAction } = useJourney();

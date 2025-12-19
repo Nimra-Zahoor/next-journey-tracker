@@ -78,6 +78,6 @@ jobs:
 
       - name: Check package name availability (dry run)
         run: |
-          echo "Package name: next-journey-tracker"
+          echo "Package name: user-journey-tracker"
           echo "This check verifies package.json is valid for npm publishing"
 

@@ -22,6 +22,8 @@ export function usePagesRouter({
   const isInitialized = useRef(false);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+
     if (!isInitialized.current) {
       const shouldTrack = !devOnly || (devOnly && isDevelopmentMode());
 
@@ -40,7 +42,9 @@ export function usePagesRouter({
   }, [devOnly, persist, session, storageKey, appName, router.asPath]);
 
   useEffect(() => {
-    const shouldTrack = !devOnly || (devOnly && isDevelopmentMode);
+    if (typeof window === "undefined") return;
+
+    const shouldTrack = !devOnly || (devOnly && isDevelopmentMode());
     if (!shouldTrack || !isInitialized.current) return;
 
     const handleRouteChange = (url: string) => {

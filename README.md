@@ -1,5 +1,9 @@
 # 🚀 next-journey-tracker
 
+![npm](https://img.shields.io/npm/v/next-journey-tracker)
+![license](https://img.shields.io/npm/l/next-journey-tracker)
+![CI](https://github.com/Nimra-Zahoor/next-journey-tracker/actions/workflows/ci.yml/badge.svg)
+
 A **lightweight, frontend-only customer journey tracker** for **Next.js** apps.
 Track **page flows, user actions, and time spent** — **without analytics tools, backend, cookies, or accounts**.
 
@@ -51,6 +55,11 @@ yarn add next-journey-tracker
 ---
 
 ## 🛠️ Setup
+
+> ⚠️ **Important**
+> 
+> This library works **only in Client Components**.
+> Always use `"use client"` when using `JourneyProvider` or `useJourney()`.
 
 ### App Router (`app/layout.tsx`)
 
@@ -110,6 +119,50 @@ export default MyApp;
 - `persist`: Saves journey data to localStorage, survives page refreshes
 - `session`: Uses sessionStorage for one journey per browser tab/window
 - `storageKey`: Custom key for localStorage/sessionStorage (default: `"next-journey-tracker"`)
+
+---
+
+## 🧠 API Reference
+
+### `useJourney(devOnly?: boolean)`
+
+Returns an object with the following methods:
+
+- **`trackAction(action: string)`** – Track a user action (e.g., button clicks, form submissions)
+- **`exportJourney()`** – Export full journey data as JSON (`JourneyData`)
+- **`clearJourney()`** – Reset all journey data
+
+**Parameters:**
+- `devOnly` (optional): If `true`, only tracks when `NODE_ENV === "development"`
+
+**Example:**
+```tsx
+const { trackAction, exportJourney, clearJourney } = useJourney();
+
+trackAction("Button Clicked");
+const data = exportJourney(); // Get all journey data
+clearJourney(); // Reset journey
+```
+
+### `JourneyProvider`
+
+Provider component that automatically tracks page navigation.
+
+**Props:**
+- `appName?: string` – Optional app name
+- `devOnly?: boolean` – Only track in development (default: `false`)
+- `persist?: boolean` – Save to localStorage (survives refresh, default: `false`)
+- `session?: boolean` – Use sessionStorage (one journey per tab, default: `false`)
+- `storageKey?: string` – Custom storage key (default: `"next-journey-tracker"`)
+
+### `usePagesRouter(options)`
+
+Hook for Pages Router integration (alternative to `JourneyProvider`).
+
+**Options:**
+- Same as `JourneyProvider` props
+
+**Note:** If both `persist` and `session` are enabled, `sessionStorage` takes precedence.
 
 ---
 
@@ -200,6 +253,8 @@ Enable persistence to save journey data across page refreshes:
 
 Journey data is saved to `localStorage` and automatically restored when the page reloads.
 
+> **Note:** If both `persist` and `session` are enabled, `sessionStorage` takes precedence.
+
 ---
 
 ## 🧭 Session Tracking
@@ -257,6 +312,12 @@ When `devOnly={true}`, tracking only works when `NODE_ENV === "development"`. Pe
 * ⬜ CSV export
 * ⬜ Page duration heatmap
 * ⬜ DevTools overlay
+
+---
+
+## 📄 License
+
+MIT © 2025 Nimra Zahoor
 
 ---
 

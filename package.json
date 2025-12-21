@@ -1,6 +1,6 @@
 {
   "name": "user-journey-analytics",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A lightweight, frontend-only customer journey tracker for Next.js. Track page flows, user actions, and time spent without analytics tools, backend, cookies, or accounts.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

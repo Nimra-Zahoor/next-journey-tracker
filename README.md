@@ -1,4 +1,4 @@
-# 🚀 user-journey-tracker
+# 🚀 user-journey-analytics
 
 [![npm](https://img.shields.io/npm/v/user-journey-tracker)](https://www.npmjs.com/package/user-journey-tracker)
 [![license](https://img.shields.io/npm/l/user-journey-tracker)](https://github.com/Nimra-Zahoor/user-journey-tracker/blob/main/LICENSE)
@@ -6,7 +6,7 @@
 
 A **lightweight, frontend-only customer journey tracker** for **Next.js** applications. Track **page flows, user actions, and time spent** — **without analytics tools, backend, cookies, or accounts**.
 
-## ✨ Why user-journey-tracker?
+## ✨ Why user-journey-analytics?
 
 Most analytics tools are:
 - 🔴 Heavy and bloated
@@ -42,19 +42,19 @@ This package is built for **developers, QA teams, and product managers** who wan
 ## 📦 Installation
 
 ```bash
-npm install user-journey-tracker
+npm install user-journey-analytics
 ```
 
 or
 
 ```bash
-yarn add user-journey-tracker
+yarn add user-journey-analytics
 ```
 
 or
 
 ```bash
-pnpm add user-journey-tracker
+pnpm add user-journey-analytics
 ```
 
 ---
@@ -70,7 +70,7 @@ pnpm add user-journey-tracker
 ```tsx
 "use client";
 
-import { JourneyProvider } from "user-journey-tracker";
+import { JourneyProvider } from "user-journey-analytics";
 
 export default function RootLayout({
   children,
@@ -93,7 +93,7 @@ export default function RootLayout({
 
 ```tsx
 import type { AppProps } from "next/app";
-import { usePagesRouter } from "user-journey-tracker";
+import { usePagesRouter } from "user-journey-analytics";
 
 function MyApp({ Component, pageProps }: AppProps) {
   usePagesRouter({ 
@@ -114,7 +114,7 @@ export default MyApp;
 ```tsx
 "use client";
 
-import { useJourney } from "user-journey-tracker";
+import { useJourney } from "user-journey-analytics";
 
 export default function MyButton() {
   const { trackAction } = useJourney();
@@ -145,7 +145,7 @@ Provider component that automatically tracks page navigation in Next.js App Rout
 | `devOnly` | `boolean` | `false` | If `true`, tracking only works when `NODE_ENV === "development"`. Automatically disables in production builds. |
 | `persist` | `boolean` | `false` | If `true`, saves journey data to `localStorage`. Data survives page refreshes and browser restarts. |
 | `session` | `boolean` | `false` | If `true`, uses `sessionStorage` for one journey per browser tab/window. Data clears when tab is closed. |
-| `storageKey` | `string` | `"user-journey-tracker"` | Custom key for localStorage/sessionStorage. Use this if you need multiple separate trackers. |
+| `storageKey` | `string` | `"user-journey-analytics"` | Custom key for localStorage/sessionStorage. Use this if you need multiple separate trackers. |
 
 #### Example
 
@@ -186,7 +186,7 @@ An object with the following methods:
 ```tsx
 "use client";
 
-import { useJourney } from "user-journey-tracker";
+import { useJourney } from "user-journey-analytics";
 
 export default function MyComponent() {
   const { trackAction, exportJourney, clearJourney } = useJourney();
@@ -230,7 +230,7 @@ Same as `JourneyProvider` props:
 #### Example
 
 ```tsx
-import { usePagesRouter } from "user-journey-tracker";
+import { usePagesRouter } from "user-journey-analytics";
 
 function MyApp({ Component, pageProps }) {
   usePagesRouter({ 
@@ -331,7 +331,7 @@ interface PageVisit {
 ```tsx
 "use client";
 
-import { useJourney } from "user-journey-tracker";
+import { useJourney } from "user-journey-analytics";
 
 export default function ProductCard() {
   const { trackAction } = useJourney();
@@ -352,7 +352,7 @@ export default function ProductCard() {
 "use client";
 
 import { useState } from "react";
-import { useJourney } from "user-journey-tracker";
+import { useJourney } from "user-journey-analytics";
 
 export default function ContactForm() {
   const { trackAction } = useJourney();
@@ -385,7 +385,7 @@ export default function ContactForm() {
 ```tsx
 "use client";
 
-import { useJourney } from "user-journey-tracker";
+import { useJourney } from "user-journey-analytics";
 
 export default function ExportButton() {
   const { exportJourney } = useJourney();
@@ -423,7 +423,7 @@ export default function ExportButton() {
 ```tsx
 "use client";
 
-import { useJourney } from "user-journey-tracker";
+import { useJourney } from "user-journey-analytics";
 
 export default function CSVExportButton() {
   const { exportJourney } = useJourney();
@@ -551,13 +551,13 @@ Use a custom key for multiple trackers:
 ### TypeScript errors?
 
 1. **Install types**: Types are included, no additional `@types` package needed
-2. **Check imports**: Ensure you're importing from `"user-journey-tracker"`
+2. **Check imports**: Ensure you're importing from `"user-journey-analytics"`
 
 ---
 
 ## 📦 Package Information
 
-- **Package Name**: `user-journey-tracker`
+- **Package Name**: `user-journey-analytics`
 - **Version**: `1.0.0`
 - **License**: MIT
 - **Node Version**: >=16.0.0
@@ -576,10 +576,6 @@ Use a custom key for multiple trackers:
 - ✅ Session tracking (sessionStorage)
 - ✅ Dev-only mode
 - ✅ TypeScript support
-- ⬜ Drop-off detection
-- ⬜ Journey visualization
-- ⬜ DevTools integration
-- ⬜ Performance metrics
 
 ---
 

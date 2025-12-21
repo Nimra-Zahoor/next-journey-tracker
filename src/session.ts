@@ -1,7 +1,7 @@
 import type { JourneyData } from "./types";
 
-const SESSION_STORAGE_KEY = "user-journey-tracker-session";
-const SESSION_ID_KEY = "user-journey-tracker-session-id";
+const SESSION_STORAGE_KEY = "user-journey-analytics-session";
+const SESSION_ID_KEY = "user-journey-analytics-session-id";
 
 /**
  * Session utility for managing one journey per browser session
@@ -34,7 +34,7 @@ export class Session {
       }
       return sessionId;
     } catch (error) {
-      console.warn("[user-journey-tracker] Failed to get/create session ID:", error);
+      console.warn("[user-journey-analytics] Failed to get/create session ID:", error);
       return `session-${Date.now()}`;
     }
   }
@@ -61,7 +61,7 @@ export class Session {
       };
       sessionStorage.setItem(this.sessionStorageKey, JSON.stringify(sessionData));
     } catch (error) {
-      console.warn("[user-journey-tracker] Failed to save to sessionStorage:", error);
+      console.warn("[user-journey-analytics] Failed to save to sessionStorage:", error);
     }
   }
 
@@ -85,7 +85,7 @@ export class Session {
         }
       }
     } catch (error) {
-      console.warn("[user-journey-tracker] Failed to load from sessionStorage:", error);
+      console.warn("[user-journey-analytics] Failed to load from sessionStorage:", error);
     }
 
     return null;
@@ -102,7 +102,7 @@ export class Session {
       // Optionally clear session ID to start fresh
       // sessionStorage.removeItem(this.sessionIdKey);
     } catch (error) {
-      console.warn("[user-journey-tracker] Failed to clear sessionStorage:", error);
+      console.warn("[user-journey-analytics] Failed to clear sessionStorage:", error);
     }
   }
 

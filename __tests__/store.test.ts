@@ -76,7 +76,7 @@ describe('JourneyStore', () => {
         sessionStart: 1000,
       };
 
-      localStorageMock.setItem('user-journey-tracker', JSON.stringify(savedData));
+      localStorageMock.setItem('user-journey-analytics', JSON.stringify(savedData));
       journeyStore.initialize(true, false, '');
 
       const data = journeyStore.getData();
@@ -94,12 +94,12 @@ describe('JourneyStore', () => {
       };
 
       const sessionId = 'session-123';
-      // Session ID key is always "user-journey-tracker-session-id"
-      sessionStorageMock.setItem('user-journey-tracker-session-id', sessionId);
-      // When storageKey is empty string, store uses DEFAULT_STORAGE_KEY "user-journey-tracker"
+      // Session ID key is always "user-journey-analytics-session-id"
+      sessionStorageMock.setItem('user-journey-analytics-session-id', sessionId);
+      // When storageKey is empty string, store uses DEFAULT_STORAGE_KEY "user-journey-analytics"
       // This gets passed to Session constructor as sessionStorageKey
       sessionStorageMock.setItem(
-        'user-journey-tracker',
+        'user-journey-analytics',
         JSON.stringify({ ...savedData, sessionId })
       );
 
@@ -282,7 +282,7 @@ describe('JourneyStore', () => {
       journeyStore.addPage('/test');
       journeyStore.clear();
       
-      const saved = localStorageMock.getItem('user-journey-tracker');
+      const saved = localStorageMock.getItem('user-journey-analytics');
       expect(saved).toBeNull();
     });
 
@@ -291,7 +291,7 @@ describe('JourneyStore', () => {
       journeyStore.addPage('/test');
       journeyStore.clear();
       
-      const saved = sessionStorageMock.getItem('user-journey-tracker-session');
+      const saved = sessionStorageMock.getItem('user-journey-analytics-session');
       expect(saved).toBeNull();
     });
 
@@ -361,7 +361,7 @@ describe('JourneyStore', () => {
       journeyStore.initialize(true, false, '');
       journeyStore.addPage('/test');
       
-      const saved = localStorageMock.getItem('user-journey-tracker');
+      const saved = localStorageMock.getItem('user-journey-analytics');
       expect(saved).toBeTruthy();
       
       if (saved) {
@@ -377,9 +377,9 @@ describe('JourneyStore', () => {
       journeyStore.initialize(false, true, '');
       journeyStore.addPage('/test');
       
-      // When storageKey is empty string, it becomes DEFAULT_STORAGE_KEY "user-journey-tracker"
-      // This gets passed to Session constructor, so data is stored under "user-journey-tracker"
-      const saved = sessionStorageMock.getItem('user-journey-tracker');
+      // When storageKey is empty string, it becomes DEFAULT_STORAGE_KEY "user-journey-analytics"
+      // This gets passed to Session constructor, so data is stored under "user-journey-analytics"
+      const saved = sessionStorageMock.getItem('user-journey-analytics');
       expect(saved).toBeTruthy();
       
       if (saved) {

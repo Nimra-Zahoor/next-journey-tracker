@@ -59,7 +59,7 @@ describe('Session', () => {
 
     it('should reuse existing session ID from sessionStorage', () => {
       const existingId = 'session-12345-abc';
-      sessionStorageMock.setItem('user-journey-tracker-session-id', existingId);
+      sessionStorageMock.setItem('user-journey-analytics-session-id', existingId);
       
       const newSession = new Session(testStorageKey);
       const sessionId = newSession.getSessionId();
@@ -92,7 +92,7 @@ describe('Session', () => {
 
     it('should return false when session ID exists', () => {
       const sessionId = session.getSessionId();
-      sessionStorageMock.setItem('user-journey-tracker-session-id', sessionId);
+      sessionStorageMock.setItem('user-journey-analytics-session-id', sessionId);
       const existingSession = new Session(testStorageKey);
       
       // Since we set the same ID, it should not be a new session
@@ -148,7 +148,7 @@ describe('Session', () => {
       session.save(testData);
 
       // Create a new session with different ID
-      sessionStorageMock.setItem('user-journey-tracker-session-id', 'different-session-id');
+      sessionStorageMock.setItem('user-journey-analytics-session-id', 'different-session-id');
       const newSession = new Session(testStorageKey);
       const loaded = newSession.load();
 

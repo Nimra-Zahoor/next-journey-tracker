@@ -2,7 +2,7 @@ import type { JourneyData, PageVisit } from "./types";
 import { Persistence } from "./persistence";
 import { Session } from "./session";
 
-const DEFAULT_STORAGE_KEY = "user-journey-tracker";
+const DEFAULT_STORAGE_KEY = "user-journey-analytics";
 
 class JourneyStore {
   private data: JourneyData = {

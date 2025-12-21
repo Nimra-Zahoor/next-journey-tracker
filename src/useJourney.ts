@@ -12,7 +12,7 @@ export function useJourney(devOnly?: boolean): UseJourneyReturn {
     if (!shouldTrack) return;
 
     if (typeof window === "undefined") {
-      console.warn("[user-journey-tracker] trackAction called on server side");
+      console.warn("[user-journey-analytics] trackAction called on server side");
       return;
     }
 

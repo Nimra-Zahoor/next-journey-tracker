@@ -1,5 +1,5 @@
 {
-  "name": "user-journey-tracker",
+  "name": "user-journey-analytics",
   "version": "1.0.0",
   "description": "A lightweight, frontend-only customer journey tracker for Next.js. Track page flows, user actions, and time spent without analytics tools, backend, cookies, or accounts.",
   "main": "./dist/index.js",
@@ -56,12 +56,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nimra-Zahoor/user-journey-tracker.git"
+    "url": "git+https://github.com/Nimra-Zahoor/user-journey-analytics.git"
   },
   "bugs": {
-    "url": "https://github.com/Nimra-Zahoor/user-journey-tracker/issues"
+    "url": "https://github.com/Nimra-Zahoor/user-journey-analytics/issues"
   },
-  "homepage": "https://github.com/Nimra-Zahoor/user-journey-tracker#readme",
+  "homepage": "https://github.com/Nimra-Zahoor/user-journey-analytics#readme",
   "peerDependencies": {
     "next": ">=13.0.0",
     "react": ">=18.0.0"

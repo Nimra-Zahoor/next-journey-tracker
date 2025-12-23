@@ -1,8 +1,8 @@
 {
   "name": "user-journey-analytics",
-  "version": "1.0.1",
-  "description": "A lightweight, frontend-only customer journey tracker for Next.js. Track page flows, user actions, and time spent without analytics tools, backend, cookies, or accounts.",
-  "main": "./dist/index.js",
+  "version": "1.0.3",
+  "description": "A lightweight user journey tracker for React.js and Next.js applications. Track page flows, user actions, and time spent with optional backend integration. Works with any backend and any database - no analytics tools, cookies, or accounts required.",
+ "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -50,18 +50,24 @@
     "analytics",
     "tracking",
     "page-tracking",
-    "action-tracking"
+    "action-tracking",
+    "backend-integration",
+    "event-batching",
+    "sendbeacon",
+    "privacy-first",
+    "no-cookies",
+    "typescript"
   ],
   "author": "Nimra Zahoor <nimrazahoor120153@gmail.com>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Nimra-Zahoor/user-journey-analytics.git"
+    "url": "git+https://github.com/Nimra-Zahoor/demo-user-journey.git"
   },
   "bugs": {
-    "url": "https://github.com/Nimra-Zahoor/user-journey-analytics/issues"
+    "url": "https://github.com/Nimra-Zahoor/demo-user-journey/issues"
   },
-  "homepage": "https://github.com/Nimra-Zahoor/user-journey-analytics#readme",
+  "homepage": "https://github.com/Nimra-Zahoor/demo-user-journey#readme",
   "peerDependencies": {
     "next": ">=13.0.0",
     "react": ">=18.0.0"

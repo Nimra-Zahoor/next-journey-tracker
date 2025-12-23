@@ -8,7 +8,7 @@ export function useJourney(devOnly?: boolean): UseJourneyReturn {
   // Check if tracking should be enabled
   const shouldTrack = devOnly === undefined || !devOnly || (devOnly && isDevelopmentMode());
 
-  const trackAction = (action: string) => {
+  const trackAction = (action: string, metadata?: Record<string, unknown>) => {
     if (!shouldTrack) return;
 
     if (typeof window === "undefined") {
@@ -17,7 +17,7 @@ export function useJourney(devOnly?: boolean): UseJourneyReturn {
     }
 
     const page = window.location.pathname + (window.location.search || "");
-    journeyStore.addAction(page, action);
+    journeyStore.addAction(page, action, metadata);
   };
 
   const exportJourney = () => {
@@ -38,5 +38,10 @@ export function useJourney(devOnly?: boolean): UseJourneyReturn {
     journeyStore.clear();
   };
 
-  return { trackAction, exportJourney, clearJourney };
+  const flush = async () => {
+    if (!shouldTrack) return;
+    await journeyStore.flush();
+  };
+
+  return { trackAction, exportJourney, clearJourney, flush };
 }

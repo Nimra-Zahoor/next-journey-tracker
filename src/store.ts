@@ -1,8 +1,10 @@
-import type { JourneyData, PageVisit } from "./types";
+import type { JourneyData, PageVisit, JourneyEvent } from "./types";
 import { Persistence } from "./persistence";
 import { Session } from "./session";
+import { Batcher } from "./batcher";
 
 const DEFAULT_STORAGE_KEY = "user-journey-analytics";
+const SESSION_ID_KEY = "user-journey-analytics-session-id";
 
 class JourneyStore {
   private data: JourneyData = {
@@ -18,13 +20,62 @@ class JourneyStore {
   private session: boolean = false;
   private persistence?: Persistence;
   private sessionManager?: Session;
+  private batcher?: Batcher;
   private currentPageStartTime: number = Date.now();
   private previousPage?: string;
+  private sessionId: string;
 
-  initialize(persist: boolean, session: boolean, storageKey: string) {
+  constructor() {
+    this.sessionId = this.getOrCreateSessionId();
+  }
+
+  /**
+   * Get or create a unique session ID
+   */
+  private getOrCreateSessionId(): string {
+    if (typeof window === "undefined") {
+      return `session-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    }
+
+    try {
+      let sessionId = sessionStorage.getItem(SESSION_ID_KEY);
+      if (!sessionId) {
+        sessionId = `session-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+        sessionStorage.setItem(SESSION_ID_KEY, sessionId);
+      }
+      return sessionId;
+    } catch (error) {
+      console.warn("[user-journey-analytics] Failed to get/create session ID:", error);
+      return `session-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+    }
+  }
+
+  initialize(
+    persist: boolean,
+    session: boolean,
+    storageKey: string,
+    endpoint?: string,
+    apiKey?: string,
+    flushInterval?: number,
+    batchSize?: number,
+    appName?: string
+  ) {
     this.persist = persist;
     this.session = session;
     this.storageKey = storageKey || DEFAULT_STORAGE_KEY;
+
+    // Initialize batcher if endpoint is provided (new architecture)
+    if (endpoint) {
+      this.batcher = new Batcher({
+        endpoint,
+        apiKey,
+        flushInterval,
+        batchSize,
+        storageKey: this.storageKey + "-buffer",
+        appName,
+        sessionId: this.sessionId,
+      });
+    }
 
     // Reset managers if not enabled
     if (!persist) {
@@ -34,7 +85,7 @@ class JourneyStore {
       this.sessionManager = undefined;
     }
 
-    // Initialize persistence (localStorage) - survives page refresh
+    // Initialize persistence (localStorage) - survives page refresh (legacy)
     if (persist) {
       this.persistence = new Persistence(this.storageKey);
       if (this.persistence.isAvailable()) {
@@ -49,7 +100,7 @@ class JourneyStore {
       }
     }
 
-    // Initialize session (sessionStorage) - one journey per browser session
+    // Initialize session (sessionStorage) - one journey per browser session (legacy)
     if (session) {
       this.sessionManager = new Session(this.storageKey);
       if (this.sessionManager.isAvailable()) {
@@ -84,6 +135,16 @@ class JourneyStore {
       if (visitIndex >= 0) {
         this.data.pageVisits[visitIndex].timeSpent = timeSpent;
       }
+
+      // Send page_exit event (new architecture)
+      if (this.batcher) {
+        this.batcher.addEvent({
+          type: "page_exit",
+          path: this.previousPage,
+          timestamp: now,
+          timeSpent,
+        });
+      }
     }
 
     // Add new page if not already tracked
@@ -102,15 +163,37 @@ class JourneyStore {
     this.currentPageStartTime = now;
     this.previousPage = path;
 
+    // Send page_view event (new architecture)
+    if (this.batcher) {
+      this.batcher.addEvent({
+        type: "page_view",
+        path,
+        timestamp: now,
+      });
+    }
+
     this.save();
   }
 
-  addAction(page: string, action: string) {
+  addAction(page: string, action: string, metadata?: Record<string, unknown>) {
+    // Legacy format
     this.data.actions.push({
       page,
       action,
       time: new Date().toISOString(),
     });
+
+    // Send action event (new architecture)
+    if (this.batcher) {
+      this.batcher.addEvent({
+        type: "action",
+        path: page,
+        action,
+        timestamp: Date.now(),
+        metadata,
+      });
+    }
+
     this.save();
   }
 
@@ -160,19 +243,52 @@ class JourneyStore {
     }
   }
 
-  getSessionId(): string | undefined {
-    return this.sessionManager?.getSessionId();
+  getSessionId(): string {
+    return this.sessionId;
+  }
+
+  /**
+   * Flush events to backend (manual flush)
+   */
+  async flush(): Promise<void> {
+    if (this.batcher) {
+      await this.batcher.flush();
+    }
+  }
+
+  /**
+   * Update batcher configuration
+   */
+  updateBatcherConfig(config: {
+    endpoint?: string;
+    apiKey?: string;
+    flushInterval?: number;
+    batchSize?: number;
+    appName?: string;
+  }): void {
+    if (this.batcher) {
+      this.batcher.updateConfig(config);
+    }
   }
 
   private save() {
-    // Save to persistence (localStorage) - survives page refresh
+    // Save to persistence (localStorage) - survives page refresh (legacy)
     if (this.persistence && this.persist) {
       this.persistence.save(this.data);
     }
 
-    // Save to session (sessionStorage) - one journey per browser session
+    // Save to session (sessionStorage) - one journey per browser session (legacy)
     if (this.sessionManager && this.session) {
       this.sessionManager.save(this.data);
+    }
+  }
+
+  /**
+   * Cleanup resources
+   */
+  destroy(): void {
+    if (this.batcher) {
+      this.batcher.destroy();
     }
   }
 }

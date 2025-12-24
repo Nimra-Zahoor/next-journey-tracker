@@ -843,7 +843,7 @@ The package maintains **backward compatibility**. You can:
 ## Package Information
 
 - **Package Name**: `user-journey-analytics`
-- **Version**: `1.0.3`
+- **Version**: `1.0.4`
 - **License**: MIT
 - **Node Version**: >=16.0.0
 - **Peer Dependencies**: 

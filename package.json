@@ -2,7 +2,7 @@
   "name": "user-journey-analytics",
   "version": "1.0.3",
   "description": "A lightweight user journey tracker for React.js and Next.js applications. Track page flows, user actions, and time spent with optional backend integration. Works with any backend and any database - no analytics tools, cookies, or accounts required.",
- "main": "./dist/index.js",
+  "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -92,5 +92,8 @@
   "sideEffects": false,
   "engines": {
     "node": ">=16.0.0"
+  },
+  "dependencies": {
+    "user-journey-analytics": "^1.0.3"
   }
 }

@@ -3,15 +3,15 @@
 [![npm](https://img.shields.io/npm/v/user-journey-analytics)](https://www.npmjs.com/package/user-journey-analytics)
 [![license](https://img.shields.io/npm/l/user-journey-analytics)](https://github.com/Nimra-Zahoor/demo-user-journey/blob/main/LICENSE)
 
-A **lightweight user journey tracker** for frontend applications. Automatically tracks **page flows, user actions, and time spent** with full analytics calculation. Optionally send data to your backend — **no analytics tools, cookies, or accounts required**.
+A **lightweight user journey tracker** for frontend applications. tracks **page flows, user actions, and time spent** with full analytics calculation. Optionally send data to your backend - **no analytics tools, cookies, or accounts required**.
 
 ## What It Does
 
-This package automatically calculates and tracks:
+This package calculates and tracks:
 
-- **Page Navigation** - Every route change is automatically tracked
+- **Page Navigation** - Every route change is tracked
 - **User Actions** - Track button clicks, form submissions, and custom events
-- **Time Spent** - Automatic calculation of time spent on each page
+- **Time Spent** -  Calculation of time spent on each page
 - **Session Data** - Complete journey data with timestamps and metadata
 - **Export Analytics** - Export full journey data as JSON for analysis
 
@@ -83,13 +83,12 @@ pnpm add user-journey-analytics
 
 ### Step 1: Wrap Your App with JourneyProvider
 
-> **Important**: This library works **only in Client Components**. Always use `"use client"` when using `JourneyProvider` or `useJourney()`.
+> **Important**: `JourneyProvider` can be used in **server components** (no `"use client"` needed). The `useJourney()` hook still requires client components (React limitation).
 
-#### App Router (`app/layout.tsx`)
+#### App Router (`app/layout.tsx`) - Server Component
 
 ```tsx
-"use client";
-
+// No "use client" needed! JourneyProvider works in server components
 import { JourneyProvider } from "user-journey-analytics";
 
 export default function RootLayout({
@@ -109,6 +108,8 @@ export default function RootLayout({
 }
 ```
 
+> **Note**: If you're using Next.js App Router, you can use `JourneyProvider` directly in your server component `layout.tsx` without the `"use client"` directive. The provider automatically handles client-side tracking internally.
+
 #### Pages Router (`pages/_app.tsx`)
 
 ```tsx
@@ -119,8 +120,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   usePagesRouter({ 
     appName: "My App",
     devOnly: true,
-    persist: true,
-    session: true
+    session: true  // persist defaults to true, no need to specify
   });
 
   return <Component {...pageProps} />;
@@ -298,9 +298,39 @@ export default function ClearButton() {
 
 ---
 
+## Architecture
+
+### Server Component Support
+
+The package now supports Next.js server components through a hybrid architecture:
+
+- **`JourneyProvider`** - Server component compatible wrapper that can be used in server components without `"use client"`
+- **`JourneyProviderClient`** - Internal client component that handles all tracking logic (automatically rendered by `JourneyProvider`)
+- **`useJourney()`** - Client-only hook (React limitation: hooks cannot be used in server components)
+
+This design allows you to:
+- Use `JourneyProvider` in server component layouts without `"use client"` directive
+- Maintain backward compatibility with existing code
+- Work seamlessly in both React and Next.js applications
+
+### How It Works
+
+```
+Server Component (layout.tsx)
+  └─ <JourneyProvider> (server component)
+       └─ <JourneyProviderClient> (client component)
+            ├─ Tracks page navigation
+            ├─ Handles browser APIs
+            └─ Manages analytics store
+```
+
+---
+
 ## API Reference
 
 ### `JourneyProvider`
+
+**Server Component Compatible** - Can be used in server components (Next.js App Router) without `"use client"` directive.
 
 Provider component that automatically tracks page navigation and calculates analytics.
 
@@ -310,7 +340,7 @@ Provider component that automatically tracks page navigation and calculates anal
 |------|------|---------|-------------|
 | `appName` | `string` | `undefined` | Optional name for your application. Appears in exported journey data. |
 | `devOnly` | `boolean` | `false` | If `true`, tracking only works when `NODE_ENV === "development"`. Automatically disables in production builds. |
-| `persist` | `boolean` | `false` | If `true`, saves journey data to `localStorage`. Data survives page refreshes and browser restarts. |
+| `persist` | `boolean` | `true` | If `true`, saves journey data to `localStorage`. Data survives page refreshes and browser restarts. |
 | `session` | `boolean` | `false` | If `true`, uses `sessionStorage` for one journey per browser tab/window. Data clears when tab is closed. |
 | `storageKey` | `string` | `"user-journey-analytics"` | Custom key for localStorage/sessionStorage. Use this if you need multiple separate trackers. |
 | `endpoint` | `string` | `undefined` | **(Optional)** Backend API endpoint to send events to (e.g., `/api/journey`). If provided, events are batched and sent to backend. |
@@ -324,13 +354,14 @@ Provider component that automatically tracks page navigation and calculates anal
 <JourneyProvider
   appName="My E-commerce App"
   devOnly={true}
-  persist={true}
   session={true}
   storageKey="my-custom-key"
 >
   {children}
 </JourneyProvider>
 ```
+
+> **Note**: `persist` defaults to `true`, so journey data is automatically saved to `localStorage` unless explicitly set to `false`.
 
 > **Note**: If both `persist` and `session` are enabled, `sessionStorage` takes precedence.
 
@@ -339,6 +370,8 @@ Provider component that automatically tracks page navigation and calculates anal
 ### `useJourney(devOnly?: boolean)`
 
 Hook that provides functions to track actions and manage journey data.
+
+> **Note**: This hook can only be used in **client components**. Add `"use client"` to your component file when using this hook (this is a React limitation, not a package limitation).
 
 #### Returns
 
@@ -395,7 +428,7 @@ Same as `JourneyProvider` props:
 
 - `appName?: string`
 - `devOnly?: boolean`
-- `persist?: boolean` - Save to localStorage
+- `persist?: boolean` - Save to localStorage (default: `true`)
 - `session?: boolean` - Use sessionStorage
 - `storageKey?: string` - Custom storage key
 - `endpoint?: string` - **(Optional)** Backend API endpoint
@@ -412,8 +445,7 @@ function MyApp({ Component, pageProps }) {
   usePagesRouter({ 
     appName: "My App",
     devOnly: true,
-    persist: true,
-    session: true
+    session: true  // persist defaults to true
   });
 
   return <Component {...pageProps} />;
@@ -517,15 +549,15 @@ When `devOnly={true}`, tracking only works when `NODE_ENV === "development"`. Pe
 
 ### Persistence (localStorage)
 
-Save journey data across page refreshes:
+Journey data is saved to `localStorage` by default and automatically restored when the page reloads. This allows journey data to survive page refreshes and browser restarts.
+
+To disable persistence:
 
 ```tsx
-<JourneyProvider persist={true}>
+<JourneyProvider persist={false}>
   {children}
 </JourneyProvider>
 ```
-
-Journey data is saved to `localStorage` and automatically restored when the page reloads.
 
 ### Session Tracking (sessionStorage)
 
@@ -565,7 +597,11 @@ Use a custom key for multiple trackers:
 
 ## Important Notes
 
-1. **Client Components Only**: Both `JourneyProvider` and `useJourney()` require client-side execution. Always use `"use client"` directive.
+1. **Server Component Support**: 
+   - `JourneyProvider` can be used in **server components** (Next.js App Router) without the `"use client"` directive
+   - The `useJourney()` hook still requires client components because React hooks can only be used in client components (this is a React limitation, not a package limitation)
+   - Works seamlessly in both React and Next.js applications
+   - Backward compatible: existing code using `"use client"` with `JourneyProvider` continues to work
 
 2. **Analytics First**: All analytics are calculated and stored in the browser. Backend integration is completely optional.
 
@@ -593,14 +629,14 @@ Use a custom key for multiple trackers:
 
 ### Tracking not working?
 
-1. **Check if component is client-side**: Ensure `"use client"` is at the top of your file
-2. **Verify JourneyProvider is set up**: Make sure it wraps your app in `layout.tsx`
+1. **Verify JourneyProvider is set up**: Make sure it wraps your app in `layout.tsx` (works in both server and client components)
+2. **Check useJourney hook usage**: If using `useJourney()` hook, ensure `"use client"` is at the top of your component file (hooks require client components)
 3. **Check devOnly mode**: If `devOnly={true}`, ensure `NODE_ENV === "development"`
 4. **Browser console**: Check for any warnings or errors
 
 ### Data not persisting?
 
-1. **Check persist prop**: Ensure `persist={true}` is set
+1. **Check persist prop**: `persist` defaults to `true`. If you've set `persist={false}`, persistence is disabled
 2. **Check browser storage**: Verify localStorage is available and not disabled
 3. **Storage quota**: Check if storage quota is exceeded
 

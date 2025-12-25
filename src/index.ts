@@ -1,4 +1,5 @@
 export { JourneyProvider } from "./JourneyProvider";
+export { JourneyProviderClient } from "./JourneyProviderClient";
 export { useJourney } from "./useJourney";
 export { usePagesRouter } from "./usePagesRouter";
 export { Persistence } from "./persistence";

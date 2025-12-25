@@ -20,7 +20,7 @@ export interface UsePagesRouterOptions {
 
 export function usePagesRouter({
   devOnly = false,
-  persist = false,
+  persist = true,
   session = false,
   storageKey,
   appName,

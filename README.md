@@ -83,12 +83,11 @@ pnpm add user-journey-analytics
 
 ### Step 1: Wrap Your App with JourneyProvider
 
-> **Important**: `JourneyProvider` can be used in **server components** (no `"use client"` needed). The `useJourney()` hook still requires client components (React limitation).
 
 #### App Router (`app/layout.tsx`) - Server Component
 
 ```tsx
-// No "use client" needed! JourneyProvider works in server components
+
 import { JourneyProvider } from "user-journey-analytics";
 
 export default function RootLayout({
@@ -131,14 +130,13 @@ export default MyApp;
 
 ### Step 2: Track Actions (Optional)
 
-```tsx
-"use client";
+Use **direct exports** to track actions anywhere - in server components, client components, API routes, and more!
 
-import { useJourney } from "user-journey-analytics";
+```tsx
+
+import { trackAction } from "user-journey-analytics";
 
 export default function MyButton() {
-  const { trackAction } = useJourney();
-
   return (
     <button onClick={() => trackAction("Button: Get Started Clicked")}>
       Get Started
@@ -156,13 +154,10 @@ That's it! Page navigation is automatically tracked and analytics are calculated
 ### Track Button Clicks
 
 ```tsx
-"use client";
-
-import { useJourney } from "user-journey-analytics";
+// Works in server components, client components, API routes - anywhere!
+import { trackAction } from "user-journey-analytics";
 
 export default function ProductCard() {
-  const { trackAction } = useJourney();
-
   return (
     <button
       onClick={() => trackAction("Product: Add to Cart - Product A")}
@@ -176,13 +171,12 @@ export default function ProductCard() {
 ### Track Form Interactions
 
 ```tsx
-"use client";
+"use client";  // Still needed for useState, but trackAction works anywhere
 
 import { useState } from "react";
-import { useJourney } from "user-journey-analytics";
+import { trackAction } from "user-journey-analytics";
 
 export default function ContactForm() {
-  const { trackAction } = useJourney();
   const [email, setEmail] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -209,16 +203,12 @@ export default function ContactForm() {
 
 ### Track Actions with Metadata
 
-Metadata is sent to your backend API (if configured) but is not included in the exported `JourneyData` format. Use metadata for rich analytics in your backend.
+Metadata is included in both the exported `JourneyData` and sent to your backend API (if configured). Use metadata for rich analytics and detailed tracking.
 
 ```tsx
-"use client";
-
-import { useJourney } from "user-journey-analytics";
+import { trackAction } from "user-journey-analytics";
 
 export default function ProductCard({ productId, productName }) {
-  const { trackAction } = useJourney();
-
   const handleAddToCart = () => {
     trackAction("Product: Add to Cart", {
       productId,
@@ -226,7 +216,7 @@ export default function ProductCard({ productId, productName }) {
       price: 29.99,
       category: "electronics",
       timestamp: Date.now(),
-      userAgent: navigator.userAgent
+      userAgent: typeof window !== "undefined" ? navigator.userAgent : ""
     });
   };
 
@@ -238,18 +228,16 @@ export default function ProductCard({ productId, productName }) {
 }
 ```
 
-**Note:** Metadata is included in events sent to your backend API, but the `exportJourney()` function returns the legacy format without metadata. To access metadata, query your backend database.
+**Note:** Metadata is included in the exported `JourneyData` when you call `exportJourney()`, and it's also sent to your backend API if configured.
 
 ### Export Journey Data
 
 ```tsx
-"use client";
+"use client";  
 
-import { useJourney } from "user-journey-analytics";
+import { exportJourney } from "user-journey-analytics";
 
 export default function ExportButton() {
-  const { exportJourney } = useJourney();
-
   const handleExport = () => {
     const data = exportJourney();
     
@@ -271,22 +259,18 @@ export default function ExportButton() {
 
 ### Export to CSV
 
-You can convert the exported journey data to CSV format and download it as a `.csv` file for analysis in spreadsheet applications. Note that metadata is not included in the exported data - it's only available via your backend database.
+You can convert the exported journey data to CSV format and download it as a `.csv` file for analysis in spreadsheet applications. Metadata is included in the exported data and can be included in your CSV export.
 
 See the [demo application](https://github.com/Nimra-Zahoor/demo-user-journey) for complete CSV export implementation examples.
 
 ### Clear Journey Data
 
 ```tsx
-"use client";
-
-import { useJourney } from "user-journey-analytics";
+import { clearJourney } from "user-journey-analytics";
 
 export default function ClearButton() {
-  const { clearJourney } = useJourney();
-
   const handleClear = () => {
-    if (confirm("Are you sure you want to clear all journey data?")) {
+    if (typeof window !== "undefined" && confirm("Are you sure you want to clear all journey data?")) {
       clearJourney();
       console.log("Journey data cleared");
     }
@@ -296,22 +280,6 @@ export default function ClearButton() {
 }
 ```
 
----
-
-## Architecture
-
-### Server Component Support
-
-The package now supports Next.js server components through a hybrid architecture:
-
-- **`JourneyProvider`** - Server component compatible wrapper that can be used in server components without `"use client"`
-- **`JourneyProviderClient`** - Internal client component that handles all tracking logic (automatically rendered by `JourneyProvider`)
-- **`useJourney()`** - Client-only hook (React limitation: hooks cannot be used in server components)
-
-This design allows you to:
-- Use `JourneyProvider` in server component layouts without `"use client"` directive
-- Maintain backward compatibility with existing code
-- Work seamlessly in both React and Next.js applications
 
 ### How It Works
 
@@ -330,7 +298,6 @@ Server Component (layout.tsx)
 
 ### `JourneyProvider`
 
-**Server Component Compatible** - Can be used in server components (Next.js App Router) without `"use client"` directive.
 
 Provider component that automatically tracks page navigation and calculates analytics.
 
@@ -343,10 +310,10 @@ Provider component that automatically tracks page navigation and calculates anal
 | `persist` | `boolean` | `true` | If `true`, saves journey data to `localStorage`. Data survives page refreshes and browser restarts. |
 | `session` | `boolean` | `false` | If `true`, uses `sessionStorage` for one journey per browser tab/window. Data clears when tab is closed. |
 | `storageKey` | `string` | `"user-journey-analytics"` | Custom key for localStorage/sessionStorage. Use this if you need multiple separate trackers. |
-| `endpoint` | `string` | `undefined` | **(Optional)** Backend API endpoint to send events to (e.g., `/api/journey`). If provided, events are batched and sent to backend. |
-| `apiKey` | `string` | `undefined` | **(Optional)** API key for backend authentication. Sent via `Authorization: Bearer` header or URL param. |
-| `flushInterval` | `number` | `30000` | **(Optional)** Time in milliseconds between automatic flushes (default: 30 seconds). |
-| `batchSize` | `number` | `10` | **(Optional)** Number of events to buffer before auto-flushing (default: 10). |
+| `endpoint` | `string` | `undefined` |  Backend API endpoint to send events to (e.g., `/api/journey`). If provided, events are batched and sent to backend. |
+| `apiKey` | `string` | `undefined` |  API key for backend authentication. Sent via `Authorization: Bearer` header or URL param. |
+| `flushInterval` | `number` | `30000` |  Time in milliseconds between automatic flushes (default: 30 seconds). |
+| `batchSize` | `number` | `10` |  Number of events to buffer before auto-flushing (default: 10). |
 
 #### Example
 
@@ -367,54 +334,172 @@ Provider component that automatically tracks page navigation and calculates anal
 
 ---
 
-### `useJourney(devOnly?: boolean)`
 
-Hook that provides functions to track actions and manage journey data.
-
-> **Note**: This hook can only be used in **client components**. Add `"use client"` to your component file when using this hook (this is a React limitation, not a package limitation).
-
-#### Returns
-
-An object with the following methods:
-
-- **`trackAction(action: string, metadata?: Record<string, unknown>): void`** - Track a user action with optional metadata. Metadata is sent to backend (if configured) but not included in exported `JourneyData` (legacy format).
-- **`exportJourney(): JourneyData`** - Export full journey data as JSON for analysis. Note: This returns the legacy format without metadata. Metadata is only available via backend events.
-- **`clearJourney(): void`** - Reset all journey data
-- **`flush(): Promise<void>`** - **(Optional)** Manually flush pending events to backend (only works if `endpoint` is configured)
-
-#### Parameters
-
+**Parameters:**
+- `action` (string): Description of the action being tracked
+- `metadata` (optional): Custom metadata object to attach to the action. Metadata is included in exported `JourneyData` and sent to backend (if configured).
 - `devOnly` (optional): If `true`, only tracks when `NODE_ENV === "development"`
 
-#### Example
+**Example:**
 
 ```tsx
-"use client";
+// Works in server components, client components, API routes - anywhere!
+import { trackAction } from "user-journey-analytics";
 
-import { useJourney } from "user-journey-analytics";
+// In a server component
+export default function ServerButton() {
+  return (
+    <button onClick={() => trackAction("Server Button Clicked")}>
+      Click Me
+    </button>
+  );
+}
 
-export default function MyComponent() {
-  const { trackAction, exportJourney, clearJourney } = useJourney();
+// In an API route
+export async function POST(request: Request) {
+  trackAction("API: Request Received");
+  // ...
+}
 
-  const handleClick = () => {
-    trackAction("Button: Submit Form Clicked");
+// With metadata
+trackAction("Product: Add to Cart", {
+  productId: "123",
+  price: 29.99,
+  category: "electronics"
+});
+
+// Dev-only mode
+trackAction("Dev Action", undefined, true);
+```
+
+#### `exportJourney(devOnly?: boolean): JourneyData`
+
+Export full journey data as JSON for analysis.
+
+**Important:** Journey tracking happens **client-side** (in the browser), so journey data is stored in browser storage (localStorage/sessionStorage). This function should be called from **client components** where the actual journey data exists. Calling it on the server will return empty data since there's no journey data on the server.
+
+**Parameters:**
+- `devOnly` (optional): If `true`, only exports when `NODE_ENV === "development"`
+
+**Returns:** `JourneyData` object (see [JourneyData Type](#journeydata-type) section). Returns empty structure on server-side since tracking is client-side only.
+
+**Example:**
+
+```tsx
+"use client";  // Required - journey data exists only on client-side
+
+import { exportJourney } from "user-journey-analytics";
+
+export default function ExportButton() {
+  const handleExport = () => {
+    // This works because we're in a client component
+    const data = exportJourney();
+    console.log(data.pages);     // Array of visited pages
+    console.log(data.actions);   // Array of tracked actions
+    console.log(data.pageVisits); // Array of page visits with timing
+
+    // Download as JSON file
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `journey-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return <button onClick={handleExport}>Export Journey</button>;
+}
+```
+
+#### `clearJourney(devOnly?: boolean): void`
+
+Reset all journey data. Works in both client and server environments (server-side is a no-op).
+
+**Parameters:**
+- `devOnly` (optional): If `true`, only clears when `NODE_ENV === "development"`
+
+**Example:**
+
+```tsx
+import { clearJourney } from "user-journey-analytics";
+
+// Clear all journey data
+clearJourney();
+
+// Dev-only clear
+clearJourney(true);
+```
+
+#### `flush(devOnly?: boolean): Promise<void>`
+
+Manually flush pending events to backend (if endpoint is configured). Works in both client and server environments (server-side is a no-op).
+
+**Parameters:**
+- `devOnly` (optional): If `true`, only flushes when `NODE_ENV === "development"`
+
+**Returns:** Promise that resolves when flush is complete
+
+**Example:**
+
+```tsx
+import { flush } from "user-journey-analytics";
+
+// Flush events to backend
+await flush();
+
+// With error handling
+try {
+  await flush();
+  console.log("Events flushed successfully");
+} catch (error) {
+  console.error("Failed to flush events:", error);
+}
+```
+
+#### Complete Example: Using Direct Exports
+
+```tsx
+// app/actions/page.tsx - Server Component (no "use client" needed!)
+import { trackAction, exportJourney, clearJourney, flush } from "user-journey-analytics";
+
+export default function ActionsPage() {
+  const handleTrack = () => {
+    trackAction("Server Component: Button Clicked", {
+      page: "/actions",
+      timestamp: Date.now()
+    });
   };
 
   const handleExport = () => {
     const data = exportJourney();
-    console.log(data);
-    // Export to file, send to server, etc.
+    console.log("Journey data:", data);
+  };
+
+  const handleClear = () => {
+    clearJourney();
+    console.log("Journey cleared");
+  };
+
+  const handleFlush = async () => {
+    await flush();
+    console.log("Events flushed");
   };
 
   return (
     <div>
-      <button onClick={handleClick}>Submit</button>
-      <button onClick={handleExport}>Export Journey</button>
-      <button onClick={clearJourney}>Clear Data</button>
+      <button onClick={handleTrack}>Track Action</button>
+      <button onClick={handleExport}>Export</button>
+      <button onClick={handleClear}>Clear</button>
+      <button onClick={handleFlush}>Flush</button>
     </div>
   );
 }
 ```
+
+> **Note**: Direct exports gracefully handle server-side calls (no-op with development warnings). They're designed to work seamlessly in both server and client environments.
 
 ---
 
@@ -431,10 +516,10 @@ Same as `JourneyProvider` props:
 - `persist?: boolean` - Save to localStorage (default: `true`)
 - `session?: boolean` - Use sessionStorage
 - `storageKey?: string` - Custom storage key
-- `endpoint?: string` - **(Optional)** Backend API endpoint
-- `apiKey?: string` - **(Optional)** API key for authentication
-- `flushInterval?: number` - **(Optional)** Flush interval in milliseconds
-- `batchSize?: number` - **(Optional)** Batch size for events
+- `endpoint?: string` -  Backend API endpoint
+- `apiKey?: string` -  API key for authentication
+- `flushInterval?: number` -  Flush interval in milliseconds
+- `batchSize?: number` -  Batch size for events
 
 #### Example
 
@@ -472,7 +557,7 @@ interface JourneyAction {
   page: string;                         // Page where action occurred
   action: string;                       // Action description
   time: string;                         // ISO timestamp
-  // Note: metadata is sent to backend but not included in exported JourneyData (legacy format)
+  metadata?: Record<string, unknown>;   // Optional metadata attached to the action
 }
 
 interface PageVisit {
@@ -493,12 +578,21 @@ interface PageVisit {
     {
       "page": "/products",
       "action": "Button: Add to Cart Clicked",
-      "time": "2025-01-18T10:23:11.000Z"
+      "time": "2025-01-18T10:23:11.000Z",
+      "metadata": {
+        "productId": "123",
+        "price": 29.99,
+        "category": "electronics"
+      }
     },
     {
       "page": "/checkout",
       "action": "Form: Payment Submitted",
-      "time": "2025-01-18T10:25:30.000Z"
+      "time": "2025-01-18T10:25:30.000Z",
+      "metadata": {
+        "paymentMethod": "credit_card",
+        "amount": 129.99
+      }
     }
   ],
   "pageVisits": [
@@ -599,16 +693,16 @@ Use a custom key for multiple trackers:
 
 1. **Server Component Support**: 
    - `JourneyProvider` can be used in **server components** (Next.js App Router) without the `"use client"` directive
-   - The `useJourney()` hook still requires client components because React hooks can only be used in client components (this is a React limitation, not a package limitation)
+   - **Direct exports** (`trackAction`, `exportJourney`, `clearJourney`, `flush`) work everywhere - server components, client components, API routes
+   - **Recommendation**: Use direct exports for maximum flexibility (works everywhere)
    - Works seamlessly in both React and Next.js applications
-   - Backward compatible: existing code using `"use client"` with `JourneyProvider` continues to work
 
 2. **Analytics First**: All analytics are calculated and stored in the browser. Backend integration is completely optional.
 
 3. **Metadata Handling**: 
-   - Metadata passed to `trackAction()` is sent to your backend API (if configured)
-   - Metadata is **not** included in the exported `JourneyData` (legacy format)
-   - To access metadata, query your backend database where events are stored
+   - Metadata passed to `trackAction()` is included in the exported `JourneyData` when you call `exportJourney()`
+   - Metadata is also sent to your backend API (if configured)
+   - Works independently - metadata is always available in exported data, regardless of backend configuration
 
 4. **Flexible Usage**: Works great for development, QA, internal tools, and production applications. Use client-side only or optionally send to your backend.
 
@@ -630,7 +724,7 @@ Use a custom key for multiple trackers:
 ### Tracking not working?
 
 1. **Verify JourneyProvider is set up**: Make sure it wraps your app in `layout.tsx` (works in both server and client components)
-2. **Check useJourney hook usage**: If using `useJourney()` hook, ensure `"use client"` is at the top of your component file (hooks require client components)
+2. **Use direct exports**: Direct exports (`trackAction`, `exportJourney`, etc.) work everywhere including server components, client components, and API routes
 3. **Check devOnly mode**: If `devOnly={true}`, ensure `NODE_ENV === "development"`
 4. **Browser console**: Check for any warnings or errors
 
@@ -692,62 +786,6 @@ Your Database (Postgres, MongoDB, MySQL, SQLite, ClickHouse, etc.)
 </JourneyProvider>
 ```
 
-#### 2. Create Backend API Endpoint
-
-Your backend should accept POST requests with this structure:
-
-```typescript
-POST /api/journey
-Content-Type: application/json
-Authorization: Bearer your-api-key  // Optional
-
-{
-  "sessionId": "session-1234567890-abc123",
-  "userId": "optional-user-id",
-  "appName": "My App",
-  "events": [
-    {
-      "type": "page_view",
-      "path": "/home",
-      "timestamp": 1705572191000
-    },
-    {
-      "type": "action",
-      "path": "/home",
-      "action": "Button: Get Started Clicked",
-      "timestamp": 1705572192000,
-      "metadata": { 
-        "buttonId": "get-started",
-        "buttonType": "primary",
-        "userAgent": "Mozilla/5.0..."
-      }
-    },
-    {
-      "type": "page_exit",
-      "path": "/home",
-      "timestamp": 1705572195000,
-      "timeSpent": 4000
-    }
-  ]
-}
-```
-
-**Response:** Return `200 OK` on success.
-
-#### 3. Event Types
-
-```typescript
-type EventType = "page_view" | "action" | "page_exit";
-
-interface JourneyEvent {
-  type: EventType;
-  path?: string;           // For page_view and page_exit
-  action?: string;         // For action events
-  timestamp: number;       // Unix timestamp in milliseconds
-  timeSpent?: number;      // For page_exit events (milliseconds)
-  metadata?: Record<string, unknown>;  // Optional custom data
-}
-```
 
 ### Features
 
@@ -771,13 +809,9 @@ interface JourneyEvent {
 #### Manual Flush
 
 ```tsx
-"use client";
-
-import { useJourney } from "user-journey-analytics";
+import { flush } from "user-journey-analytics";
 
 export default function FlushButton() {
-  const { flush } = useJourney();
-
   const handleFlush = async () => {
     try {
       await flush();

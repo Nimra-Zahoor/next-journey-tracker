@@ -176,14 +176,15 @@ class JourneyStore {
   }
 
   addAction(page: string, action: string, metadata?: Record<string, unknown>) {
-    // Legacy format
+    // Store action with metadata
     this.data.actions.push({
       page,
       action,
       time: new Date().toISOString(),
+      metadata,
     });
 
-    // Send action event (new architecture)
+    // Send action event to backend (if configured)
     if (this.batcher) {
       this.batcher.addEvent({
         type: "action",

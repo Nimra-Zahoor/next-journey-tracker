@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JourneyProvider } from '../src/JourneyProvider';
 import { JourneyProviderClient } from '../src/JourneyProviderClient';
-import { useJourney } from '../src/useJourney';
+import { trackAction, exportJourney } from '../src/journey';
 import { journeyStore } from '../src/store';
 import React from 'react';
 
@@ -101,17 +101,20 @@ describe('Integration Tests - Server and Client Component Compatibility', () => 
   });
 
   describe('Client Component Usage', () => {
-    it('should allow useJourney hook in client components', () => {
+    it('should allow direct function exports in client components', () => {
       // Initialize store first
       journeyStore.initialize(true, false, '', undefined, undefined, undefined, undefined, 'Test App');
       
-      // Simulate client component usage
+      // Simulate client component usage with direct exports
       const ClientComponent = () => {
-        const { trackAction, exportJourney } = useJourney();
-        
-        // Verify hook functions are available
+        // Verify direct exports are available
         expect(trackAction).toBeDefined();
         expect(exportJourney).toBeDefined();
+        
+        // Use them
+        trackAction('Test Action');
+        const data = exportJourney();
+        expect(data).toBeDefined();
         
         return null;
       };
@@ -136,7 +139,7 @@ describe('Integration Tests - Server and Client Component Compatibility', () => 
   });
 
   describe('Full Integration Flow', () => {
-    it('should work with JourneyProvider wrapping useJourney usage', () => {
+    it('should work with JourneyProvider wrapping direct exports usage', () => {
       // Initialize store
       journeyStore.initialize(true, false, '', undefined, undefined, undefined, undefined, 'Integration App');
       
@@ -150,9 +153,7 @@ describe('Integration Tests - Server and Client Component Compatibility', () => 
       };
       
       const ChildComponent = () => {
-        const { trackAction, exportJourney } = useJourney();
-        
-        // Track an action
+        // Use direct exports instead of hook
         trackAction('Test Action');
         
         // Export journey

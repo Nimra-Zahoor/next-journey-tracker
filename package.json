@@ -92,8 +92,5 @@
   "sideEffects": false,
   "engines": {
     "node": ">=16.0.0"
-  },
-  "dependencies": {
-    "user-journey-analytics": "^1.0.5"
   }
 }

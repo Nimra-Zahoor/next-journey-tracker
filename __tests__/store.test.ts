@@ -337,14 +337,19 @@ describe('JourneyStore', () => {
   });
 
   describe('getSessionId', () => {
-    it('should return undefined when session is not enabled', () => {
+    it('should always return a session ID (needed for backend batching)', () => {
       // Clear any previous session state
       sessionStorageMock.clear();
       localStorageMock.clear();
       journeyStore.clear();
       
       journeyStore.initialize(false, false, '');
-      expect(journeyStore.getSessionId()).toBeUndefined();
+      const sessionId = journeyStore.getSessionId();
+      
+      // Session ID is always created because it's needed for backend event batching
+      expect(sessionId).toBeTruthy();
+      expect(typeof sessionId).toBe('string');
+      expect(sessionId).toMatch(/^session-/);
     });
 
     it('should return session ID when session is enabled', () => {
@@ -353,6 +358,7 @@ describe('JourneyStore', () => {
       
       expect(sessionId).toBeTruthy();
       expect(typeof sessionId).toBe('string');
+      expect(sessionId).toMatch(/^session-/);
     });
   });
 

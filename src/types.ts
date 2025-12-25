@@ -20,11 +20,11 @@ export interface JourneyBatch {
   events: JourneyEvent[];
 }
 
-// Legacy types (for backward compatibility)
 export interface JourneyAction {
   page: string;
   action: string;
   time: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface PageVisit {
@@ -56,12 +56,5 @@ export interface JourneyProviderProps {
   persist?: boolean;
   session?: boolean;
   storageKey?: string;
-}
-
-export interface UseJourneyReturn {
-  trackAction: (action: string, metadata?: Record<string, unknown>) => void;
-  exportJourney: () => JourneyData;
-  clearJourney: () => void;
-  flush: () => Promise<void>; // Manual flush
 }
 

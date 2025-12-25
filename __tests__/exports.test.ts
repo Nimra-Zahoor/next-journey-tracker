@@ -13,12 +13,6 @@ describe('Package Exports', () => {
     expect(typeof module.JourneyProviderClient).toBe('function');
   });
 
-  it('should export useJourney hook', async () => {
-    const module = await import('../src/index');
-    expect(module.useJourney).toBeDefined();
-    expect(typeof module.useJourney).toBe('function');
-  });
-
   it('should export usePagesRouter hook', async () => {
     const module = await import('../src/index');
     expect(module.usePagesRouter).toBeDefined();
@@ -30,6 +24,18 @@ describe('Package Exports', () => {
     
     // Type exports are compile-time only, but we can verify the module loads
     expect(module).toBeDefined();
+  });
+
+  it('should export direct function exports', async () => {
+    const module = await import('../src/index');
+    expect(module.trackAction).toBeDefined();
+    expect(module.exportJourney).toBeDefined();
+    expect(module.clearJourney).toBeDefined();
+    expect(module.flush).toBeDefined();
+    expect(typeof module.trackAction).toBe('function');
+    expect(typeof module.exportJourney).toBe('function');
+    expect(typeof module.clearJourney).toBe('function');
+    expect(typeof module.flush).toBe('function');
   });
 
   it('should export all expected types', async () => {

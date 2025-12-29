@@ -136,8 +136,8 @@ class JourneyStore {
         this.data.pageVisits[visitIndex].timeSpent = timeSpent;
       }
 
-      // Send page_exit event (new architecture)
-      if (this.batcher) {
+      // Send page_exit event (new architecture) - only on client
+      if (this.batcher && typeof window !== "undefined") {
         this.batcher.addEvent({
           type: "page_exit",
           path: this.previousPage,
@@ -163,8 +163,8 @@ class JourneyStore {
     this.currentPageStartTime = now;
     this.previousPage = path;
 
-    // Send page_view event (new architecture)
-    if (this.batcher) {
+    // Send page_view event (new architecture) - only on client
+    if (this.batcher && typeof window !== "undefined") {
       this.batcher.addEvent({
         type: "page_view",
         path,
@@ -176,7 +176,7 @@ class JourneyStore {
   }
 
   addAction(page: string, action: string, metadata?: Record<string, unknown>) {
-    // Store action with metadata
+    // Store action with metadata (works on both server and client)
     this.data.actions.push({
       page,
       action,
@@ -184,8 +184,8 @@ class JourneyStore {
       metadata,
     });
 
-    // Send action event to backend (if configured)
-    if (this.batcher) {
+    // Send action event to backend (if configured) - only on client
+    if (this.batcher && typeof window !== "undefined") {
       this.batcher.addEvent({
         type: "action",
         path: page,
@@ -273,12 +273,19 @@ class JourneyStore {
   }
 
   private save() {
-    // Save to persistence (localStorage) - survives page refresh (legacy)
+    // Only save to browser storage on client-side
+    if (typeof window === "undefined") {
+      // On server, data is stored in memory only (this.data)
+      // It will be synced to localStorage when client-side code runs
+      return;
+    }
+
+    // Save to persistence (localStorage) - survives page refresh
     if (this.persistence && this.persist) {
       this.persistence.save(this.data);
     }
 
-    // Save to session (sessionStorage) - one journey per browser session (legacy)
+    // Save to session (sessionStorage) - one journey per browser session
     if (this.sessionManager && this.session) {
       this.sessionManager.save(this.data);
     }

@@ -2,23 +2,20 @@ import { JourneyProviderClient } from "./JourneyProviderClient";
 import type { JourneyProviderProps } from "./types";
 
 /**
- * JourneyProvider - Server Component Compatible
+ * JourneyProvider - Hook-free React Provider
  * 
- * This component can be used in both server components (Next.js App Router)
- * and client components. It wraps JourneyProviderClient which handles all
- * client-side tracking logic.
+ * Main provider component for React applications. Automatically tracks page
+ * navigation using browser History API. No hooks required!
  * 
  * @example
- * // In app/layout.tsx (server component, no "use client" needed)
- * export default function RootLayout({ children }) {
+ * // App.tsx
+ * import { JourneyProvider } from "user-journey-analytics";
+ * 
+ * function App() {
  *   return (
- *     <html>
- *       <body>
- *         <JourneyProvider appName="My App">
- *           {children}
- *         </JourneyProvider>
- *       </body>
- *     </html>
+ *     <JourneyProvider appName="My App">
+ *       {children}
+ *     </JourneyProvider>
  *   );
  * }
  */

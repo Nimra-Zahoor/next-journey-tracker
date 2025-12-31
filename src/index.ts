@@ -1,11 +1,19 @@
+// Main React exports (hook-free)
 export { JourneyProvider } from "./JourneyProvider";
 export { JourneyProviderClient } from "./JourneyProviderClient";
+// Direct function exports (can be used anywhere - no hooks required)
+export { trackPage, trackAction, exportJourney, clearJourney, flush } from "./journey";
+
+// Optional Next.js exports (require Next.js peer dependency)
+export { JourneyProviderNext } from "./JourneyProviderNext";
 export { usePagesRouter } from "./usePagesRouter";
+
+// Internal exports (for advanced usage)
 export { Persistence } from "./persistence";
 export { Session } from "./session";
 export { Batcher } from "./batcher";
-// Direct function exports (can be used anywhere - server components, client components, API routes)
-export { trackAction, exportJourney, clearJourney, flush } from "./journey";
+
+// Type exports
 export type {
   JourneyAction,
   JourneyData,

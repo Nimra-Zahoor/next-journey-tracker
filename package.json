@@ -1,7 +1,7 @@
 {
   "name": "user-journey-analytics",
-  "version": "1.0.5",
-  "description": "A lightweight user journey tracker for React.js and Next.js applications. Track page flows, user actions, and time spent with optional backend integration. Works with any backend and any database - no analytics tools, cookies, or accounts required.",
+  "version": "2.0.0",
+  "description": "A lightweight user journey tracker for React applications. Track page flows, user actions, and time spent with optional backend integration. Works with any backend and any database - no analytics tools, cookies, or accounts required. Hook-free core with optional Next.js support.",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -69,15 +69,15 @@
   },
   "homepage": "https://github.com/Nimra-Zahoor/demo-user-journey#readme",
   "peerDependencies": {
-    "next": ">=13.0.0",
-    "react": ">=18.0.0"
+    "react": ">=18.0.0",
+    "next": ">=13.0.0"
   },
   "peerDependenciesMeta": {
-    "next": {
-      "optional": false
-    },
     "react": {
       "optional": false
+    },
+    "next": {
+      "optional": true
     }
   },
   "devDependencies": {

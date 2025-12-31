@@ -1,16 +1,18 @@
 # user-journey-analytics
 
-A lightweight user journey tracker for React.js and Next.js applications. Track page flows, user actions, and time spent with optional backend integration. Works with any backend and any database - no analytics tools, cookies, or accounts required.
+A lightweight user journey tracker for React applications. Track page flows, user actions, and time spent with optional backend integration. Works with any backend and any database - no analytics tools, cookies, or accounts required.
+
+**Hook-free core** - Just import and use functions directly in your React components. No hooks required!
 
 ## Features
 
-- **Automatic page tracking** - Works with App Router & Pages Router
+- **Automatic page tracking** - Auto-detects page navigation via browser History API
+- **Manual page tracking** - Track pages programmatically with `trackPage()`
 - **Manual action tracking** - Track button clicks, form submissions, custom events
 - **Time spent per page** - Automatic calculation of user engagement
 - **Metadata support** - Attach custom metadata to actions
 - **Export journey data** - Get full journey as JSON for analysis
 - **Persistence** - Journey data survives page refreshes (localStorage)
-- **Server & client components** - Works everywhere
 - **Optional backend** - Send events to your own API
 - **TypeScript support** - Full type definitions included
 
@@ -20,43 +22,33 @@ A lightweight user journey tracker for React.js and Next.js applications. Track 
 npm install user-journey-analytics
 ```
 
-## Quick Start
+## Quick Start (React)
 
 ### 1. Wrap Your App with JourneyProvider
 
+The `JourneyProvider` automatically tracks page navigation using the browser History API. 
+
 ```tsx
-// app/layout.tsx (App Router)
+// App.tsx or main entry point
 import { JourneyProvider } from "user-journey-analytics";
 
-export default function RootLayout({ children }) {
+function App() {
   return (
-    <html>
-      <body>
-        <JourneyProvider appName="My App">
-          {children}
-        </JourneyProvider>
-      </body>
-    </html>
+    <JourneyProvider appName="My App">
+      {/* Your app content */}
+    </JourneyProvider>
   );
-}
-```
-
-```tsx
-// pages/_app.tsx (Pages Router)
-import { usePagesRouter } from "user-journey-analytics";
-
-export default function MyApp({ Component, pageProps }) {
-  usePagesRouter({ appName: "My App" });
-  return <Component {...pageProps} />;
 }
 ```
 
 ### 2. Track Actions
 
+Just import and use!
+
 ```tsx
 import { trackAction } from "user-journey-analytics";
 
-export default function MyButton() {
+function MyButton() {
   return (
     <button onClick={() => trackAction("Button: Get Started Clicked")}>
       Get Started
@@ -67,7 +59,38 @@ export default function MyButton() {
 
 That's it! Page navigation is automatically tracked.
 
+
 ## Usage
+
+### Automatic Page Tracking
+
+The `JourneyProvider` automatically tracks page navigation:
+```tsx
+import { trackPage } from "user-journey-analytics";
+
+// Track page manually
+trackPage("/about");
+trackPage("/products?category=electronics");
+
+// Example with React Router
+import { useNavigate } from "react-router-dom";
+import { trackPage } from "user-journey-analytics";
+
+function Navigation() {
+  const navigate = useNavigate();
+  
+  const handleNavigate = (path: string) => {
+    navigate(path);
+    trackPage(path); // Manually track the navigation
+  };
+  
+  return (
+    <button onClick={() => handleNavigate("/about")}>
+      Go to About
+    </button>
+  );
+}
+```
 
 ### Track Actions with Metadata
 
@@ -112,7 +135,7 @@ await flush();
 
 ### `JourneyProvider`
 
-Provider component that automatically tracks page navigation.
+Hook-free provider component that automatically tracks page navigation using browser History API.
 
 **Props:**
 - `appName?: string` - Optional app name
@@ -124,32 +147,6 @@ Provider component that automatically tracks page navigation.
 - `apiKey?: string` - API key for authentication
 - `flushInterval?: number` - Flush interval in ms (default: `30000`)
 - `batchSize?: number` - Batch size (default: `10`)
-
-### Direct Function Exports
-
-All functions work in both server and client components.
-
-#### `trackAction(action: string, metadata?: Record<string, unknown>, devOnly?: boolean): void`
-
-Track a user action with optional metadata.
-
-#### `exportJourney(devOnly?: boolean): JourneyData`
-
-Export full journey data as JSON. Returns:
-- `pages: string[]` - Array of visited page paths
-- `actions: JourneyAction[]` - Array of tracked actions (includes metadata)
-- `pageVisits: PageVisit[]` - Array of page visits with timing
-- `timestamps: Record<string, number>` - Object mapping pages to timestamps
-- `sessionStart: number` - Session start timestamp
-- `appName?: string` - App name if provided
-
-#### `clearJourney(devOnly?: boolean): void`
-
-Reset all journey data.
-
-#### `flush(devOnly?: boolean): Promise<void>`
-
-Manually flush pending events to backend (if endpoint is configured).
 
 ## Backend Integration (Optional)
 
